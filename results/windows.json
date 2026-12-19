@@ -1,0 +1,134 @@
+{
+ "LPB": {
+  "lon": -80.36,
+  "lat": 42.62,
+  "lake": "Erie",
+  "name": "Long Point Bay",
+  "zone": "17N",
+  "epsg": 32617,
+  "x0": 547370,
+  "y1": 4723940,
+  "size": 1024
+ },
+ "RON": {
+  "lon": -81.88,
+  "lat": 42.3,
+  "lake": "Erie",
+  "name": "Rondeau Bay",
+  "zone": "17N",
+  "epsg": 32617,
+  "x0": 422340,
+  "y1": 4688580,
+  "size": 1024
+ },
+ "PEL": {
+  "lon": -82.51,
+  "lat": 41.99,
+  "lake": "Erie",
+  "name": "Point Pelee-Hillman",
+  "zone": "17N",
+  "epsg": 32617,
+  "x0": 369800,
+  "y1": 4654890,
+  "size": 1024
+ },
+ "STC": {
+  "lon": -82.42,
+  "lat": 42.42,
+  "lake": "St. Clair",
+  "name": "St. Clair marshes",
+  "zone": "17N",
+  "epsg": 32617,
+  "x0": 378050,
+  "y1": 4702510,
+  "size": 1024
+ },
+ "PIN": {
+  "lon": -81.86,
+  "lat": 43.24,
+  "lake": "Huron",
+  "name": "Pinery-Grand Bend",
+  "zone": "17N",
+  "epsg": 32617,
+  "x0": 425060,
+  "y1": 4792950,
+  "size": 1024
+ },
+ "PEN": {
+  "lon": -79.9,
+  "lat": 44.76,
+  "lake": "Huron",
+  "name": "Penetanguishene-Midland",
+  "zone": "17N",
+  "epsg": 32617,
+  "x0": 581940,
+  "y1": 4962000,
+  "size": 1024
+ },
+ "WAS": {
+  "lon": -80.02,
+  "lat": 44.52,
+  "lake": "Huron",
+  "name": "Wasaga-Nottawasaga",
+  "zone": "17N",
+  "epsg": 32617,
+  "x0": 572760,
+  "y1": 4935220,
+  "size": 1024
+ },
+ "HAM": {
+  "lon": -79.89,
+  "lat": 43.29,
+  "lake": "Ontario",
+  "name": "Hamilton Harbour-Cootes",
+  "zone": "17N",
+  "epsg": 32617,
+  "x0": 584930,
+  "y1": 4798740,
+  "size": 1024
+ },
+ "TOR": {
+  "lon": -79.35,
+  "lat": 43.63,
+  "lake": "Ontario",
+  "name": "Toronto waterfront",
+  "zone": "17N",
+  "epsg": 32617,
+  "x0": 627990,
+  "y1": 4837220,
+  "size": 1024
+ },
+ "OSH": {
+  "lon": -78.88,
+  "lat": 43.87,
+  "lake": "Ontario",
+  "name": "Oshawa-Whitby marshes",
+  "zone": "17N",
+  "epsg": 32617,
+  "x0": 665220,
+  "y1": 4864740,
+  "size": 1024
+ },
+ "PRE": {
+  "lon": -77.73,
+  "lat": 44.0,
+  "lake": "Ontario",
+  "name": "Presqu'ile",
+  "zone": "18N",
+  "epsg": 32618,
+  "x0": 276000,
+  "y1": 4880620,
+  "size": 1024
+ },
+ "KIN": {
+  "lon": -76.48,
+  "lat": 44.25,
+  "lake": "Ontario",
+  "name": "Kingston",
+  "zone": "18N",
+  "epsg": 32618,
+  "x0": 376720,
+  "y1": 4905830,
+  "size": 1024
+ }
+}

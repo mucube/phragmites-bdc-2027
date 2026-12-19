@@ -1,0 +1,241 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm,columnsep=0.7cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{amsmath}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\small STEM Fellowship 2026-2027 High School Big Data Challenge}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parskip}{0pt}
+
+\title{\vspace{-0.6cm}Invasive \textit{Phragmites} Spreads From Old Stands, Not Onto Newly Dry Great Lakes Shore}
+\author{[Author One]$^{1,*}$, [Author Two]$^{1}$, [Author Three]$^{1}$, and [Author Four]$^{1}$\\[4pt]
+\normalsize $^{1}$[School name], [City], [Province]\\
+\normalsize $^{*}$Corresponding author: [email address]\\[6pt]
+\normalsize Word count: 2,460 (main text, headings and equations)}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\section*{Abstract}
+Invasive common reed (\textit{Phragmites australis} subsp.\ \textit{australis}) is a serious threat to Great Lakes coastal marshes, and studies from the last big drop in lake levels found that it spread fastest when water fell and left wet ground exposed. Lakes Huron, St.\ Clair and Erie fell 0.65--1.03~m between 2020 and 2025, so we asked whether the same thing is happening on Ontario's shore now. We trained an AI model on a field-checked 2017 United States map of \textit{Phragmites}, using free satellite embeddings (64 numbers per 10~m pixel per year), and mapped twelve 10~km stretches of Ontario shoreline every year from 2017 to 2025. On US land the model never saw, it found 78\% of mapped \textit{Phragmites}, and in Ontario, the median 1~km cell with iNaturalist sightings of it had about 13 times more mapped \textit{Phragmites} than cells without. We found 650~ha of shore that was under water in 2019 or 2020 and dry in 2023--2025. Only 31\% as many new stands appeared there as on shore that was always dry at the same distance from existing stands, and this held in every window with enough data to judge. Distance mattered most: ground within 50~m of a 2017--19 stand became \textit{Phragmites} 23\% of the time, against 0.06\% beyond 500~m. A check on US farms and forest showed that the satellite data shift from year to year, so we only compare areas within the same years. For now, crews can expect most new stands next to old ones: 2,320~ha of Ontario shore lies within 50~m of a current stand.
+
+\medskip\noindent\textbf{Keywords:} invasive species; \textit{Phragmites australis}; Great Lakes; water levels; satellite embeddings; machine learning; iNaturalist
+
+\section{Introduction}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig2_levels.png}
+\caption{Annual mean water level of each lake compared with 2020, from one NOAA gauge per lake (2026 is January to November). Grey: the 2019--20 high-water years. Tan: the 2023--25 years used to find new stands. By 2025 Huron was 1.03~m, St.\ Clair 0.79~m, Erie 0.65~m and Ontario 0.32~m below 2020.}
+\label{fig:levels}
+\end{figure}
+
+Common reed (\textit{Phragmites australis}) grows in wetlands around the world, but the tall reed beds now lining many Great Lakes shores are mostly a European subspecies. It spread across North America during the 20th century and went mostly unnoticed at first because it looks so much like the native subspecies \cite{saltonstall2002}. The invasive form grows in tall, dense stands that crowd out native sedges and cattails and the animals that use them \cite{mal2004}. In Ontario it is a restricted invasive species under the \textit{Invasive Species Act} \cite{oreg354}, and US managers have been trying to control it for about 40 years with mixed results \cite{hazelton2014}.
+
+Several studies found that \textit{Phragmites} spreads fastest when lake levels drop. Falling water leaves bare, wet sediment, which is where reed seeds sprout and where its runners can spread. At Long Point on Lake Erie, \textit{Phragmites} expanded quickly as water levels dropped at the end of the 1990s \cite{wilcox2003}, and in another Lake Erie marsh it spread during a period of low water \cite{whyte2008}. In a Great Lakes coastal wetland studied by Tulbure and colleagues, it took over newly exposed ground within a few years \cite{tulbure2007}, and across the US Great Lakes its expansion was linked to falling water \cite{tulbure2010}.
+
+The lakes have just gone through another swing. After record highs in 2019 and 2020, Lakes Huron and Erie dropped quickly \cite{gronewold2019} (Fig.~\ref{fig:levels}). If the old pattern holds, Ontario's newly dry shore should be filling up with reed right now. That would matter for management: crews could send scarce herbicide money to newly dry ground before stands get large, which is the stage when control works best \cite{robichaud2021}.
+
+The US Geological Survey (USGS) recently released a model of \textit{Phragmites} habitat under changing water levels for the US side \cite{bickford2026}, but we could not find any yearly map that tracks Ontario's shore since 2020. Mapping \textit{Phragmites} from space is possible but usually needs radar or carefully timed imagery \cite{bourgeau2013,bourgeau2015,rupasinghe2019}. In 2025, Google DeepMind released AlphaEarth, a set of free yearly ``embeddings'' that summarize each 10~m pixel's satellite record as 64 numbers \cite{brown2025}. We wanted to see if these could make yearly reed maps cheap enough for a high school team, and then use the maps to ask whether falling lake levels after 2020 handed new shoreline to \textit{Phragmites} in Ontario.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig1_longpoint.png}
+\caption{North shore of Long Point Bay, Lake Erie, 6.4 by 3.6~km. (a, b) Sentinel-2 false colour (shortwave infrared, near infrared, red) on 23 September 2020 and 3 August 2025; vegetation is green and water is dark blue. (c) Our map: newly dry shore (water in 2019 or 2020, land in all of 2023--25) in orange, stands present in both periods in dark grey, new stands in 2023--25 in red and stands lost in pale blue. Much of the newly dry shore was flooded marsh in 2020.}
+\label{fig:lpb}
+\end{figure*}
+
+\section{Materials \& Methods}
+\subsection{Study Windows and Data}
+We picked twelve square windows, each 10.24~km across (1024 by 1024 pixels at 10~m), along Ontario's Great Lakes shore (Table~\ref{tab:windows}). Seven are on Lakes Erie, St.\ Clair and Huron, where levels fell most. Five are on Lake Ontario, whose level is regulated and fell less. Together they hold 35,787~ha of coastal zone, which we defined as land within 1~km of water that the JRC Global Surface Water map shows as sometimes wet \cite{pekel2016}. Table~\ref{tab:data} lists every dataset. All of them are free and open.
+
+\begin{table*}[!t]
+\centering
+\small
+\caption{Open datasets used. All were downloaded through public web services in December 2026.}
+\label{tab:data}
+\begin{tabular}{L{3.8cm}L{3.0cm}L{2.4cm}L{1.6cm}L{4.2cm}}
+\toprule
+Dataset & Provider & Type & Years & Use \\
+\midrule
+AlphaEarth Satellite Embedding V1 \cite{brown2025} & Google DeepMind (Source Cooperative copy) & 64-band raster, 10~m & 2017--2025 & Input to both AI models \\
+Land cover with invasive \textit{Phragmites}, SE Michigan and NW Ohio \cite{bourgeau2019} & USGS / Michigan Tech Research Institute & Raster, 12.5~m & c.~2017 & Training and testing labels \\
+Global Surface Water occurrence \cite{pekel2016} & European Commission JRC & Raster, 30~m & 1984--2021 & Water labels, coastal zone \\
+Monthly mean lake levels & NOAA CO-OPS & Gauge tables & 2000--2026 & Lake level history \\
+\textit{Phragmites} and other plant sightings & iNaturalist (research grade) & Points & 2017--2025 & Independent check in Ontario \\
+Sentinel-2 Level-2A & ESA / Copernicus & Imagery, 10--20~m & 2020, 2025 & Figure~\ref{fig:lpb} only \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{What Didn't Work First}
+Our first plan was to train on iNaturalist. Ontario has 11,728 research-grade \textit{Phragmites} sightings, and after removing the native subspecies, blurred locations and points with more than 30~m of GPS error, 6,073 were usable. As ``absences'' we used sightings of other plants from the same people and places, a common trick for citizen-science data \cite{phillips2009}. The model could tell reed from forest or lawn, but not from other marsh plants: its accuracy against cattail (\textit{Typha}) was no better than a coin flip (area under the curve, AUC, of 0.50). Most iNaturalist photos are of small roadside or edge patches that are smaller than a pixel, and observers go where it is easy to walk \cite{dicecco2021}. Larger windows and stricter filters did not fix it, so we needed a real map to learn from.
+
+\subsection{Phragmites Model}
+The USGS and Michigan Tech mapped \textit{Phragmites} and about twenty other cover types around western Lake Erie and Lake St.\ Clair from 2017 imagery and field visits \cite{bourgeau2019}. This region is right across the border from three of our windows and has the same kinds of marsh. We chose 30 blocks of 10.24~km that held the most mapped \textit{Phragmites}, resampled the map to the embedding grid, and kept only ``pure'' pixels whose 3 by 3 neighbourhood all had the same class. This gave 314,818 training pixels from 2017 and 2018 (we used the 2018 embeddings with the 2017 labels to make the model less tied to one year).
+
+We trained a gradient-boosted tree classifier (scikit-learn \texttt{HistGradientBoostingClassifier}, 400 trees, learning rate 0.05, balanced class weights) \cite{pedregosa2011} to give each pixel a probability $p$ of being \textit{Phragmites}. To test it fairly, we split the 30 blocks into five groups and always tested on blocks that the model had not seen (spatial cross-validation). We called a pixel \textit{Phragmites} when $p \ge 0.7$, because at that cut-off the predicted area matched the mapped area (Table~\ref{tab:val}).
+
+\subsection{Water Model and Newly Dry Shore}
+We also needed to know where water was each year. We trained a logistic regression on the same embeddings using JRC pixels that are almost always water (occurrence $\ge 95\%$) or never water (0\%) \cite{pekel2016}. For each window and year this gave a water/land map. Then, for each pixel in the coastal zone, we defined:
+\begin{itemize}\setlength\itemsep{0pt}
+\item \textbf{newly dry shore}: water in 2019 or 2020, and land in all of 2023, 2024 and 2025;
+\item \textbf{always-dry shore}: land in every year from 2017 to 2025.
+\end{itemize}
+
+\subsection{New Stands and Distance}
+Single-year maps were noisy (Section~\ref{sec:drift}), so we used a majority rule. A pixel was \textit{Phragmites} in the early period if it was flagged in at least two of 2017--2019, and in the late period if flagged in at least two of 2023--2025. A \textbf{new stand} pixel is \textit{Phragmites} in the late period but not the early one. For every pixel we measured the distance $d$ to the nearest early-period stand and put it in one of five bands (0--50, 50--100, 100--200, 200--500, and over 500~m).
+
+Newly dry shore is mostly found right at the water's edge, and old stands are often there too, so we could not just compare raw rates. Instead, in each window $w$ we asked how many new stand pixels we would \emph{expect} on newly dry shore if it behaved like always-dry shore at the same distance:
+\begin{equation}
+E_w = \sum_{b} n_{w,b}^{\text{dry}} \times r_{w,b}^{\text{always}},
+\end{equation}
+where $n_{w,b}^{\text{dry}}$ is the number of newly dry pixels in distance band $b$ and $r_{w,b}^{\text{always}}$ is the share of always-dry pixels in that band that became \textit{Phragmites}. We then compared the observed count $O_w$ with $E_w$. A ratio $O_w/E_w$ above 1 would mean that newly dry ground is more open to invasion; below 1 means less.
+
+\subsection{Checks}
+\textbf{iNaturalist cells.} We split each window into 1~km cells and kept the 265 cells with at least 20 research-grade plant sightings. We tested whether the share of the cell mapped as \textit{Phragmites} was higher where \textit{Phragmites} was seen, using a Spearman correlation and a Mann-Whitney test.
+
+\textbf{Year-to-year drift.} \label{sec:drift}Embeddings from different years are made separately, so a model trained on 2017 might see 2023 a bit differently even if nothing changed on the ground. To measure this, we ran the model on 12 held-out US blocks for every year from 2017 to 2025 and counted how often it flagged land that the 2017 USGS map called farm, forest or town (``upland''). These places almost never turn into reed beds, so any change in that rate is mostly the satellite data, not the plants.
+
+\section{Results}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig3_validation.png}
+\caption{Checking the maps. (a) Predicted against USGS-mapped \textit{Phragmites} in 30 US blocks, each predicted by a model that never saw it (2017, sampled pixels). The dashed line is 1:1. (b) Share of US upland (farm, forest, town) wrongly flagged as \textit{Phragmites} each year in 12 held-out blocks. (c) Share of 2017 USGS stands still flagged each year in the same blocks. (d) Mapped \textit{Phragmites} in 265 Ontario 1~km cells with no \textit{Phragmites} sightings (left) or at least one (right); bars are medians.}
+\label{fig:val}
+\end{figure*}
+
+\subsection{Map Accuracy}
+On held-out US blocks in 2017, the model found 78\% of the mapped \textit{Phragmites}, and 74\% of what it flagged was \textit{Phragmites} on the USGS map (Table~\ref{tab:val}; Fig.~\ref{fig:val}a). For comparison, the USGS map itself was 64\% correct for \textit{Phragmites} when checked against field plots \cite{bourgeau2019}. The median AUC across blocks was 0.987.
+
+In Ontario, the maps agreed with iNaturalist. In 1~km cells, the mapped share went up with the share of sightings that were \textit{Phragmites} (Spearman $\rho = 0.25$, $p = 3.6\times10^{-5}$, $n = 265$). Cells with at least one \textit{Phragmites} sighting had a median of 0.51\% mapped, against 0.04\% in cells without (Mann-Whitney $p = 5.0\times10^{-6}$; Fig.~\ref{fig:val}d). The water model matched JRC in 2020 on 99.6--100\% of water pixels and 98.5--100\% of land pixels in each window.
+
+The main problem we found was drift between years (Fig.~\ref{fig:val}b,c). On US upland, the false alarm rate stayed between 0.35\% and 0.73\% in most years, but jumped to 1.53\% in 2023. The share of 2017 stands still detected fell from 82\% in 2017 to 67\% in 2024 and 45\% in 2025. Some of this could be real, since some US stands have probably been sprayed, but the sudden 2025 drop looks too large to be only plants. The two-of-three-years rule helped: with it, upland false alarms were 0.31\% in 2017--19 and 0.63\% in 2023--25. Because the late period is less reliable, we compare places only within the same period and window, and we do not put much weight on how much total area changed.
+
+\begin{table}[!t]
+\centering
+\small
+\caption{Accuracy on US blocks the model did not see ($p \ge 0.7$). Area ratio = predicted area $\div$ mapped area. AUC is the median over 30 blocks. The model was trained on 2017 labels with 2017 and 2018 embeddings; 2019 uses 2017 labels, so some error there is real change.}
+\label{tab:val}
+\begin{tabular}{lcccc}
+\toprule
+Year & Found$^{\dagger}$ & Correct$^{\ddagger}$ & Area ratio & AUC \\
+\midrule
+2017 & 77.9\% & 74.4\% & 1.05 & 0.987 \\
+2018 & 75.9\% & 73.8\% & 1.03 & 0.987 \\
+2019 & 62.4\% & 77.0\% & 0.81 & 0.974 \\
+\bottomrule
+\end{tabular}\\[2pt]
+\footnotesize $^{\dagger}$Share of USGS \textit{Phragmites} pixels the model flagged (producer's accuracy). $^{\ddagger}$Share of flagged pixels that are USGS \textit{Phragmites} (user's accuracy) \cite{olofsson2014}.
+\end{table}
+
+\subsection{Phragmites in Ontario}
+Across the 12 windows, early-period \textit{Phragmites} covered 446~ha and late-period \textit{Phragmites} 810~ha (Table~\ref{tab:windows}). The biggest change was at Rondeau Bay on Lake Erie, which went from 99 to 335~ha. Georgian Bay (Penetanguishene and Wasaga) had almost none in either period. Some of the overall rise is probably the drift described above, but Rondeau's tripling is far larger than the US upland false alarm rate could explain.
+
+\begin{table*}[!t]
+\centering
+\small
+\caption{Results for each window. Early = \textit{Phragmites} in at least 2 of 2017--19; late = at least 2 of 2023--25. Newly dry = water in 2019 or 2020, land in all of 2023--25. $O/E$ = observed new stand pixels on newly dry shore $\div$ the number expected from always-dry shore at the same distance (Eq.~1). Watch zone = always-dry shore within 50~m of a late-period stand that is not yet \textit{Phragmites}.}
+\label{tab:windows}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Window & Lake & Coastal zone (ha) & Early (ha) & Late (ha) & Newly dry (ha) & $O$ & $E$ & Watch zone (ha) \\
+\midrule
+Long Point Bay & Erie & 2,928 & 71.1 & 59.2 & 432.6 & 494 & 1,142 & 380 \\
+Rondeau Bay & Erie & 3,390 & 99.1 & 334.7 & 39.1 & 11 & 489 & 457 \\
+Point Pelee & Erie & 3,022 & 115.6 & 113.8 & 5.8 & 4 & 5$^{*}$ & 287 \\
+St.\ Clair marshes & St.\ Clair & 1,305 & 108.7 & 137.2 & 36.9 & 137 & 347 & 198 \\
+Pinery--Grand Bend & Huron & 3,361 & 4.8 & 16.0 & 17.0 & 1 & 31 & 105 \\
+Penetanguishene & Huron & 4,866 & 0.0 & 0.4 & 10.4 & 0 & 0$^{*}$ & 9 \\
+Wasaga Beach & Huron & 2,441 & 0.0 & 0.1 & 27.4 & 0 & 0$^{*}$ & 4 \\
+Hamilton Harbour & Ontario & 2,870 & 27.1 & 61.6 & 15.0 & 48 & 93 & 290 \\
+Toronto & Ontario & 2,520 & 1.6 & 2.5 & 27.1 & 0 & 6$^{*}$ & 48 \\
+Oshawa--Whitby & Ontario & 1,946 & 3.4 & 15.9 & 3.4 & 0 & 2$^{*}$ & 94 \\
+Presqu'ile & Ontario & 2,578 & 6.6 & 33.2 & 30.7 & 10 & 130 & 212 \\
+Kingston & Ontario & 4,559 & 8.0 & 35.1 & 4.4 & 0 & 15 & 235 \\
+\midrule
+Total & & 35,787 & 446.1 & 809.7 & 649.7 & 705 & 2,261 & 2,320 \\
+\bottomrule
+\end{tabular}\\[2pt]
+\footnotesize $^{*}$Fewer than 10 expected pixels; too few to judge on their own.
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig4_result.png}
+\caption{Where new \textit{Phragmites} appeared. (a) Observed new stand pixels on newly dry shore divided by the number expected from always-dry shore at the same distance from old stands (Eq.~1), with counts on the right. Open circles have fewer than 10 expected pixels. (b) Share of pixels that became \textit{Phragmites} between 2017--19 and 2023--25, by distance from the nearest 2017--19 stand, pooled over all windows (log scale).}
+\label{fig:result}
+\end{figure*}
+
+\subsection{Newly Dry Shore Was Not Invaded More}
+We found 650~ha of newly dry shore, and two-thirds of it (433~ha) was at Long Point Bay, where flooded marsh along the north shore dried out (Fig.~\ref{fig:lpb}). If the low-water idea were right, this ground should have gained new stands faster than shore that was always dry, but it gained them more slowly. Across all windows, 705 new stand pixels appeared on newly dry shore where 2,261 were expected, a ratio of 0.31 (Fig.~\ref{fig:result}a). In all seven windows with at least 10 expected pixels, the ratio was below 1 (sign test, $p = 0.016$). It ranged from 0.02 at Rondeau Bay to 0.52 at Hamilton Harbour.
+
+\subsection{Distance Mattered Most}
+Distance from old stands made a much bigger difference (Fig.~\ref{fig:result}b). On always-dry shore, 22.9\% of pixels within 50~m of an early stand became \textit{Phragmites} by 2023--25, compared with 6.5\% at 50--100~m, 2.6\% at 100--200~m, 0.54\% at 200--500~m and 0.06\% beyond 500~m. Newly dry shore was lower in every band up to 200~m (6.1\% within 50~m). Only beyond 500~m was it higher, 0.28\% against 0.06\%, but that is just 58 pixels (0.6~ha) across all windows.
+
+Right now, 2,320~ha of shore that is not yet \textit{Phragmites} lies within 50~m of a current stand, and 2,031~ha more lies 50--100~m away (Table~\ref{tab:windows}). Rondeau Bay (457~ha), Long Point Bay (380~ha) and Hamilton Harbour (290~ha) have the largest watch zones.
+
+\section{Discussion}
+\subsection{Why Didn't Low Water Help the Reed?}
+Our result goes against what we expected from earlier studies \cite{whyte2008,tulbure2007,tulbure2010}. We can think of three reasons for this, and our data cannot tell them apart. The first is time. In the early 2000s, Long Point's reed beds took several years of low water to grow \cite{wilcox2003}, and our newly dry shore has only been dry for three to five years. The second is what the ground was. A lot of our ``newly dry'' area was flooded marsh with plants already on it (Fig.~\ref{fig:lpb}), not bare mud. Seeds need bare, wet soil, so a marsh that dries out with cattail and sedge still standing may be harder to invade. The third is management. Long Point has had a large spraying program, and other invasive plants moved into the sprayed areas \cite{robichaud2021}. Control work like this could hide spread on newly dry ground near treated sites.
+
+The pattern we did find, spread right next to existing stands, fits how this plant grows. It spreads by underground and above-ground runners, and most new stands in our maps sit within 50~m of old ones. For crews, this means most of next year's new stands should be easy to find.
+
+\subsection{Limitations}
+Our model learned from Michigan and Ohio, not Ontario. The iNaturalist check suggests it still works here, but the signal was weak ($\rho = 0.25$), partly because sightings and pixels measure different things. The year-to-year drift is the biggest problem: total areas in 2023--25 are less reliable than in 2017--19, and the model may miss some late-period stands. Our main comparison is safer than the totals, because newly dry and always-dry shore in the same window are mapped from the same images and the same years, so drift should affect both the same way. Pixels next to each other are not independent, so we used windows, not pixels, for the sign test. Finally, our water model may call dense flooded vegetation ``land'', which would make us miss some newly dry shore.
+
+\subsection{Implications}
+For now, the best place to look for new \textit{Phragmites} in Ontario is the 50~m ring around existing stands. Searching that ring would cover about 2,300~ha across our windows, which is a small and manageable area compared with the 35,787~ha coastal zone. Because the maps take minutes to make once the model is trained, groups like the Ontario Phragmites Working Group could update them every year when new embeddings come out, and check again whether newly dry shore starts to fill in as it ages. Lake Ontario rose again in 2026, while Huron and Erie stayed low, so the next few years will be a good test.
+
+\section{Conclusion}
+After the 2019--2020 record highs, falling water left 650~ha of newly dry shore in our twelve Ontario windows. By 2025, \textit{Phragmites} had not moved onto it faster than onto shore that was already dry; it was only 31\% as likely to, after matching for distance. New stands appeared next to old ones, with a 23\% chance within 50~m and almost none beyond 500~m. Free satellite embeddings, a field map from across the border and citizen-science sightings were enough to build and check yearly maps, as long as each comparison stays within the same years. Crews should keep watching the 50~m ring around existing stands, and the maps should be re-run each year to see whether the newly dry shore changes this.
+
+\section*{Data and Code Availability}
+All data are open (Table~\ref{tab:data}). Code, the trained model and yearly maps for all twelve windows are available at [repository link].
+
+\section*{Acknowledgements}
+[To be completed by the team.]
+
+\small
+\begin{thebibliography}{99}\setlength\itemsep{1pt}
+\bibitem{saltonstall2002} Saltonstall K. Cryptic invasion by a non-native genotype of the common reed, \textit{Phragmites australis}, into North America. Proc Natl Acad Sci USA. 2002;99(4):2445--9. doi:10.1073/pnas.032477999
+\bibitem{mal2004} Mal TK, Narine L. The biology of Canadian weeds. 129. \textit{Phragmites australis} (Cav.) Trin. ex Steud. Can J Plant Sci. 2004;84(1):365--96. doi:10.4141/P01-172
+\bibitem{oreg354} Government of Ontario. O. Reg. 354/16: Invasive species, under the Invasive Species Act, 2015, S.O. 2015, c. 22. Available from: \url{https://www.ontario.ca/laws/regulation/160354}
+\bibitem{hazelton2014} Hazelton ELG, Mozdzer TJ, Burdick DM, Kettenring KM, Whigham DF. \textit{Phragmites australis} management in the United States: 40 years of methods and outcomes. AoB Plants. 2014;6:plu001. doi:10.1093/aobpla/plu001
+\bibitem{wilcox2003} Wilcox KL, Petrie SA, Maynard LA, Meyer SW. Historical distribution and abundance of \textit{Phragmites australis} at Long Point, Lake Erie, Ontario. J Great Lakes Res. 2003;29(4):664--80. doi:10.1016/S0380-1330(03)70469-9
+\bibitem{whyte2008} Whyte RS, Trexel-Kroll D, Klarer DM, Shields R, Francko DA. The invasion and spread of \textit{Phragmites australis} during a period of low water in a Lake Erie coastal wetland. J Coast Res. 2008;SI55:111--20. doi:10.2112/SI55-19.1
+\bibitem{tulbure2007} Tulbure MG, Johnston CA, Auger DL. Rapid invasion of a Great Lakes coastal wetland by non-native \textit{Phragmites australis} and \textit{Typha}. J Great Lakes Res. 2007;33(sp3):269--79. doi:10.3394/0380-1330(2007)33[269:RIOAGL]2.0.CO;2
+\bibitem{tulbure2010} Tulbure MG, Johnston CA. Environmental conditions promoting non-native \textit{Phragmites australis} expansion in Great Lakes coastal wetlands. Wetlands. 2010;30(3):577--87. doi:10.1007/s13157-010-0054-6
+\bibitem{gronewold2019} Gronewold AD, Rood RB. Recent water level changes across Earth's largest lake system and implications for future variability. J Great Lakes Res. 2019;45(1):1--3. doi:10.1016/j.jglr.2018.10.012
+\bibitem{robichaud2021} Robichaud CD, Rooney RC. Effective suppression of established invasive \textit{Phragmites australis} leads to secondary invasion in a coastal marsh. Invasive Plant Sci Manag. 2021;14(1):9--19. doi:10.1017/inp.2021.2
+\bibitem{bickford2026} Bickford WA, et al. Habitat suitability and condition of coastal \textit{Phragmites} populations under fluctuating Great Lakes water levels [data release]. U.S. Geological Survey; 2026. doi:10.5066/P1IGYAMW
+\bibitem{bourgeau2013} Bourgeau-Chavez LL, Kowalski KP, Carlson Mazur ML, Scarbrough KA, Powell RB, Brooks CN, et al. Mapping invasive \textit{Phragmites australis} in the coastal Great Lakes with ALOS PALSAR satellite imagery for decision support. J Great Lakes Res. 2013;39(S1):65--77. doi:10.1016/j.jglr.2012.11.001
+\bibitem{bourgeau2015} Bourgeau-Chavez L, Endres S, Battaglia M, Miller ME, Banda E, Laubach Z, et al. Development of a bi-national Great Lakes coastal wetland and land use map using three-season PALSAR and Landsat imagery. Remote Sens. 2015;7(7):8655--82. doi:10.3390/rs70708655
+\bibitem{rupasinghe2019} Rupasinghe PA, Chow-Fraser P. Identification of most spectrally distinguishable phenological stage of invasive \textit{Phragmites australis} in Lake Erie wetlands (Canada) for accurate mapping using multispectral satellite imagery. Wetl Ecol Manag. 2019;27(4):513--38. doi:10.1007/s11273-019-09675-2
+\bibitem{brown2025} Brown CF, Kazmierski MR, Pasquarella VJ, Rucklidge WJ, Samsikova M, Zhang C, et al. AlphaEarth Foundations: an embedding field model for accurate and efficient global mapping from sparse label data. arXiv:2507.22291 [preprint]. 2025.
+\bibitem{pekel2016} Pekel JF, Cottam A, Gorelick N, Belward AS. High-resolution mapping of global surface water and its long-term changes. Nature. 2016;540(7633):418--22. doi:10.1038/nature20584
+\bibitem{bourgeau2019} Bourgeau-Chavez LL, et al. Land cover map including wetlands and invasive \textit{Phragmites} circa 2017 for southeast Michigan and northwest Ohio [data release]. U.S. Geological Survey; 2019. doi:10.5066/P9OX21T6
+\bibitem{phillips2009} Phillips SJ, Dud\'ik M, Elith J, Graham CH, Lehmann A, Leathwick J, et al. Sample selection bias and presence-only distribution models: implications for background and pseudo-absence data. Ecol Appl. 2009;19(1):181--97. doi:10.1890/07-2153.1
+\bibitem{dicecco2021} Di Cecco GJ, Barve V, Belitz MW, Stucky BJ, Guralnick RP, Hurlbert AH. Observing the observers: how participants contribute data to iNaturalist and implications for biodiversity science. BioScience. 2021;71(11):1179--88. doi:10.1093/biosci/biab093
+\bibitem{pedregosa2011} Pedregosa F, Varoquaux G, Gramfort A, Michel V, Thirion B, Grisel O, et al. Scikit-learn: machine learning in Python. J Mach Learn Res. 2011;12:2825--30.
+\bibitem{olofsson2014} Olofsson P, Foody GM, Herold M, Stehman SV, Woodcock CE, Wulder MA. Good practices for estimating area and assessing accuracy of land change. Remote Sens Environ. 2014;148:42--57. doi:10.1016/j.rse.2014.02.015
+\end{thebibliography}
+
+\end{document}
